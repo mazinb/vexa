@@ -1,3 +1,35 @@
+## ⚡ Quickstart — self-host, one command
+
+```bash
+git clone https://github.com/mazinb/vexa.git && cd vexa
+make up        # seeds .env (mints secrets), builds + starts the stack, waits for /health
+make token     # mints your API key — printed once, store it (used as X-API-Key)
+curl -X POST http://localhost:18056/bots -H "X-API-Key: $KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"platform":"google_meet","native_meeting_id":"abc-defg-hij","bot_name":"Vexa"}'
+```
+
+`make up` builds from the checkout (`IMAGE_TAG=dev`) — no prebuilt hub images required, works
+on linux/arm64 and x86-64. `make doctor` health-checks every service, the gateway, your
+transcription backend and token auth. Transcription (STT) is configured in
+`deploy/compose/.env` — hosted (`https://api.cloud.vexa.ai` + key from
+[vexa.ai/account](https://vexa.ai/account)) or a self-hosted whisper unit; until it is set,
+bots join and record but produce no transcript.
+
+### Connect from Hermes (or any API client)
+
+An app/agent connects to a self-hosted Vexa with exactly three things — this is the env
+contract a setup flow should collect:
+
+| Setting | Where it comes from | Used as |
+|---|---|---|
+| Gateway base URL | printed by `make up` | every REST call: `POST {base}/bots`, `GET {base}/transcripts/{platform}/{native_meeting_id}`; live stream: ws `{base}/ws?api_key=...` |
+| API token | printed once by `make token` | `X-API-Key` header on every gateway request |
+| Transcription | deployment-side, not per-client | whatever `TRANSCRIPTION_SERVICE_URL`/`_TOKEN` say in `deploy/compose/.env` (hosted cloud or self-hosted whisper) — clients only choose per-spawn flags like `transcribe_enabled` |
+
+Minimal client env: `VEXA_URL=http://localhost:18056` and `VEXA_API_KEY=<token from make
+token>`. Verify a pairing with `curl -H "X-API-Key: $KEY" $VEXA_URL/bots` → `200`.
+
 <div align="center">
 
 <img src="assets/logodark.svg" alt="Vexa logo" width="72"/>
