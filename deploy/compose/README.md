@@ -139,3 +139,17 @@ Expected / Actual / Verdict; a red stage names where the journey broke and fails
 With the mock bot as `BROWSER_IMAGE` (`mock-bot:dev`) the journey is a deterministic green,
 transcript included; with the real bot it drives a dead synthetic meeting to a truthful named
 `join_failure`. See `deploy/compose/probe.sh` (a wrapper over `scripts/probe/journey.sh`).
+
+## aarch64 hosts (e.g. NVIDIA GB10)
+
+The published `vexaai/vexa-*` control-plane images are multi-arch, but only for release/rc tags —
+`main`'S `IMAGE_TAG` (package.json version, e.g. `0.13.4`) is often NOT yet on Docker Hub; pin
+`IMAGE_TAG` to the newest published tag carrying an `arm64` variant (check
+`hub.docker.com/v2/repositories/vexaai/<svc>/tags`). The meeting bot (`vexaai/vexa-bot:*`) is
+published amd64-only: on arm64, build it locally for the matching checkout —
+`make bot` (repo root; tags `vexa/vexa-bot:dev`) — and set `BROWSER_IMAGE=vexa/vexa-bot:dev`.
+Keep the bot and the control plane from the SAME tree: a `main` bot against an older rc
+control plane can die at boot on redis ACL mismatches (`WRONGPASS`/`NOAUTH` in the bot log).
+
+The bot's Chromium runs under Chromium's user-namespace sandbox; the entrypoint handles the
+seccomp variant automatically (see `deploy/lite/README.md` → seccomp-userns.json).
