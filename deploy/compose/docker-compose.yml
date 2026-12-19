@@ -892,6 +892,9 @@ services:
       - DB_PASSWORD=${DB_PASSWORD:-}
       - REDIS_URL=redis://:${REDIS_PASSWORD:-}@redis:6379/0
       - RUNTIME_API_URL=http://runtime:8090
+      # Shared-mode workload Redis: bots connect as the default user. The per-workload ACL path
+      # dies WRONGPASS in this deployment; single-tenant box, shared is sanctioned (bot_spawn/service.py).
+      - REDIS_WORKLOAD_ACL=${REDIS_WORKLOAD_ACL:-shared}
       # The runtime caller credential meeting-api presents on every runtime.v1 call. Required; the
       # same value the runtime and agent-api hold. Never placed in a bot invocation.
       - RUNTIME_API_TOKEN=${RUNTIME_API_TOKEN:-}
