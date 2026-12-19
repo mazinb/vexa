@@ -3,6 +3,7 @@ import { log, randomDelay, callJoiningCallback } from "../_host";
 import { BotConfig } from "../_host";
 import {
   googleNameInputSelectors,
+  googleGuestContinueSelectors,
   googleJoinButtonSelectors,
   googleMicrophoneButtonSelectors,
   googleCameraButtonSelectors,
@@ -462,6 +463,22 @@ export async function joinGoogleMeeting(
   } else {
     // Anonymous flow: enter bot name and ask to join
     log("Attempting to find name input field...");
+
+    // New-style guest interstitial (Dec 2026 lobby): signed-out Meet first shows
+    // mic/cam preview + "Continue as guest" and renders NO name input until it
+    // is clicked. Press it when present, then fall through to the name-input
+    // wait, which the post-guest screen satisfies. Absent (classic lobby) this
+    // is a no-op after a short probe.
+    try {
+      const guestHandle = await page.waitForSelector(googleGuestContinueSelectors.join(","), { timeout: 8000 });
+      if (guestHandle) {
+        await clickHandle(guestHandle as unknown as Parameters<typeof clickHandle>[0], "continue_as_guest");
+        log("Pressed 'Continue as guest' (new-style lobby interstitial).");
+        await page.waitForTimeout(2500);
+      }
+    } catch {
+      log("No guest interstitial (classic lobby) - continuing to name input.");
+    }
 
     const { handle: nameHandle, selector: nameFieldSelector } = await waitForAnySelector(
       page,

@@ -384,6 +384,16 @@ export const googleMicrophoneButtonSelectors: string[] = [
   'button[aria-label*="Turn on microphone"]'
 ];
 
+// New-style guest interstitial (live lobby, Dec 2026): signed-out Meet shows a
+// mic/cam preview with "Continue as guest" and NO name input until it is
+// clicked; the classic name form only renders after. Upstream #2080/#2094 fix
+// this on the 0.13.4 line; this is the minimal backport for v0.12.
+export const googleGuestContinueSelectors: string[] = [
+  'button:has-text("Continue as guest")',
+  'button:has-text("Continue as a guest")',
+  '[role="button"]:has-text("Continue as guest")',
+];
+
 // Name input — locale-agnostic FIRST. `aria-label="Your name"` is English-only,
 // so the non-English lobby (Hungarian: "A neved") never matched and the bot
 // could not fill its name. The lobby has exactly one editable text input, so
